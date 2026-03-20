@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Platformer</title>
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  font-family: Arial;
+  background: linear-gradient(#6ec6ff, #b3e5fc);
+}
+
+#ui {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  background: rgba(0,0,0,0.5);
+  color: white;
+  padding: 10px 15px;
+  border-radius: 10px;
+}
+
+#player {
+  width: 40px;
+  height: 40px;
+  background: orange;
+  border-radius: 10px;
+  position: absolute;
+}
+
+.block {
+  width: 120px;
+  height: 20px;
+  background: #444;
+  position: absolute;
+  border-radius: 5px;
+}
+</style>
+</head>
+<body>
+
+<div id="ui">Height: <span id="height">0</span></div>
+<div id="player"></div>
+
+<script>
+let player = document.getElementById("player")
+let heightText = document.getElementById("height")
+
+let x = 200
+let y = 300
+let vx = 0
+let vy = 0
+let gravity = 0.5
+let onGround = false
+
+// create platforms
+let blocks = []
+for (let i = 0; i < 25; i++) {
+  let b = document.createElement("div")
+  b.className = "block"
+
+  let bx = Math.random() * 500
+  let by = 500 - i * 80
+
+  b.style.left = bx + "px"
+  b.style.top = by + "px"
+
+  document.body.appendChild(b)
+  blocks.push({x: bx, y: by})
+}
+
+// controls
+let keys = {}
+document.addEventListener("keydown", e => keys[e.key] = true)
+document.addEventListener("keyup", e => keys[e.key] = false)
+
+// game loop
+function update() {
+
+  // movement
+  if (keys["ArrowLeft"]) vx = -4
+  else if (keys["ArrowRight"]) vx = 4
+  else vx = 0
+
+  if (keys[" "] && onGround) {
+    vy = -10
+    onGround = false
+  }
+
+  vy += gravity
+  x += vx
+  y += vy
+
+  // collision
+  onGround = false
+  for (let b of blocks) {
+    if (
+      x < b.x + 120 &&
+      x + 40 > b.x &&
+      y + 40 > b.y &&
+      y + 40 < b.y + 20 &&
+      vy > 0
+    ) {
+      y = b.y - 40
+      vy = 0
+      onGround = true
+    }
+  }
+
+  // update position
+  player.style.left = x + "px"
+  player.style.top = y + "px"
+
+  // height score
+  heightText.innerText = Math.max(0, Math.floor(500 - y))
+
+  // fall reset
+  if (y > 600) {
+    x = 200
+    y = 300
+    vy = 0
+  }
+
+  requestAnimationFrame(update)
+}
+
+update()
+</script>
+
+</body>
+</html>
